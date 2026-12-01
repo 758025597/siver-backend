@@ -93,7 +93,7 @@ los cambios en la rama `main`. Render despliega desde GitHub.
       Username y Password los de Neon, activar *Save password*.
    4. Pestaña *Parameters*: SSL mode = **require**. *Save*.
    5. Clic derecho en `siver_bd` (dentro de *Neon - SIVER*) → *Query Tool* → abrir
-      [`docs/sql/siver_bd.sql`](../docs/sql/siver_bd.sql) → **F5**.
+      [`docs/sql/siver_bd.sql`](sql/siver_bd.sql) → **F5**.
    6. Debe salir la tabla de comprobación: rol 3, usuario 4, producto 14, venta 6...
 
 ### Paso 2 · Backend en Render

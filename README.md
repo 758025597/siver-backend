@@ -65,4 +65,4 @@ Los **triggers** de PostgreSQL (en `docs/sql/siver_bd.sql`) hacen el trabajo de 
 | `docs/sql/siver_bd.sql` | Script único de la base de datos (pgAdmin) |
 | `docs/SIVER.postman_collection.json` | Colección de Postman con las pruebas de la API |
 | `Dockerfile` | Cómo Render construye y ejecuta el backend (Maven → Tomcat 11) |
-| `despliegue/README.md` | Guía paso a paso del despliegue en Render + Neon |
+| `docs/DESPLIEGUE.md` | Guía paso a paso del despliegue en Render + Neon |

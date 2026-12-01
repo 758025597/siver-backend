@@ -96,7 +96,7 @@ public class MovimientoInventarioServiceImpl implements MovimientoInventarioServ
         MovimientoInventario guardado = repositorio.save(mov);
 
         em.flush();
-        em.refresh(guardado);   // trae la fecha que puso MySQL
+        em.refresh(guardado);   // trae la fecha que puso PostgreSQL
         notificacionService.verificarStockBajo(List.of(producto.getIdProducto()));
         return guardado;
     }
@@ -121,15 +121,5 @@ public class MovimientoInventarioServiceImpl implements MovimientoInventarioServ
     @Override
     public List<MovimientoInventario> listarPorProducto(Integer idProducto) {
         return repositorio.findByProducto_IdProducto(idProducto);
-    }
-
-    @Override
-    public List<MovimientoInventario> listarPorUsuario(Integer idUsuario) {
-        return repositorio.findByUsuario_IdUsuario(idUsuario);
-    }
-
-    @Override
-    public List<MovimientoInventario> listarPorVenta(Integer idVenta) {
-        return repositorio.findByVenta_IdVenta(idVenta);
     }
 }

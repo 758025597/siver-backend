@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;

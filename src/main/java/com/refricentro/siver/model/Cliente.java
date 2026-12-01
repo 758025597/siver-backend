@@ -19,8 +19,7 @@ public class Cliente implements Activable {
     @Column(name = "id_cliente")
     private Integer idCliente;
 
-    @Column(name = "tipo_documento", nullable = false,
-            columnDefinition = "ENUM('DNI','RUC','CE')")
+    @Column(name = "tipo_documento", nullable = false, length = 3)
     private String tipoDocumento = "DNI";
 
     @Column(nullable = false, length = 12, unique = true)
@@ -29,7 +28,7 @@ public class Cliente implements Activable {
     @Column(nullable = false, length = 150)
     private String nombres;
 
-    @Column(name = "telefono", columnDefinition = "CHAR(9)")
+    @Column(name = "telefono", length = 9)
     private String telefono;
 
     @Column(length = 120)

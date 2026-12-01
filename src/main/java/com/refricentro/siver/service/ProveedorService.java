@@ -2,9 +2,8 @@ package com.refricentro.siver.service;
 
 import com.refricentro.siver.model.Proveedor;
 
-import java.util.List;
-
 public interface ProveedorService extends CrudService<Proveedor, Integer> {
 
-    List<Proveedor> listarActivos();
+    /** Reactiva un proveedor desactivado. */
+    void activar(Integer id);
 }

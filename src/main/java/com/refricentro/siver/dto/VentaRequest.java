@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
  * trg_detalle_venta_after_insert con IGV del 18%. Si la API los aceptara,
  * alguien podria mandar un total que no cuadre con las lineas.
  *
- * Tampoco se pide la fecha (la pone MySQL) ni el estado (nace EMITIDA).
+ * Tampoco se pide la fecha (la pone PostgreSQL) ni el estado (nace EMITIDA).
  */
 @Data
 @NoArgsConstructor

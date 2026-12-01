@@ -43,8 +43,7 @@ public class MovimientoInventario {
     private Venta venta;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_movimiento", nullable = false,
-            columnDefinition = "ENUM('ENTRADA','SALIDA','AJUSTE')")
+    @Column(name = "tipo_movimiento", nullable = false, length = 7)
     private TipoMovimiento tipoMovimiento;
 
     @Column(name = "cantidad", nullable = false)

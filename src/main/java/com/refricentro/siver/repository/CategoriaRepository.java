@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import com.refricentro.siver.model.Categoria;
@@ -16,11 +15,11 @@ public interface CategoriaRepository extends IGenericRepository<Categoria, Integ
 
     List<Categoria> findByActivoTrue();
 
-    Optional<Categoria> findByIdCatAndActivoTrue(Integer idCat);
+    /** Productos ACTIVOS que todavia usan la categoria (para no dejarlos huerfanos). */
+    @Query("SELECT COUNT(p) FROM Producto p WHERE p.categoria.idCat = :id AND p.activo = true")
+    long contarProductosActivos(@Param("id") Integer id);
 
     Optional<Categoria> findByNombreIgnoreCase(String nombre);
-
-    boolean existsByNombreIgnoreCase(String nombre);
 
     /**
      * Busqueda paginada por nombre o descripcion.

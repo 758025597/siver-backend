@@ -9,8 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class ClienteServiceImpl
@@ -37,11 +35,6 @@ public class ClienteServiceImpl
         destino.setTelefono(origen.getTelefono());
         destino.setCorreo(origen.getCorreo());
         destino.setDireccion(origen.getDireccion());
-    }
-
-    @Override
-    public List<Cliente> listarActivos() {
-        return repo.findByActivoTrue();
     }
 
     /** Busqueda paginada con la consulta JPQL del repositorio. */

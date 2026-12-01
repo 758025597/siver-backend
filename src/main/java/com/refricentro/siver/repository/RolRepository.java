@@ -20,14 +20,16 @@ import com.refricentro.siver.repository.IGenericRepository;
 
 public interface RolRepository extends IGenericRepository<Rol, Integer> {
 
-
     /** Solo los roles vigentes. El listado normal no debe mostrar los desactivados. */
     List<Rol> findByActivoTrue();
 
+    /** Usuarios ACTIVOS que tienen este rol. */
+    @org.springframework.data.jpa.repository.Query(
+            "SELECT COUNT(u) FROM Usuario u WHERE u.rol.idRol = :id AND u.activo = true")
+    long contarUsuariosActivos(@org.springframework.data.repository.query.Param("id") Integer id);
+
     /** Para validar que el nombre no se repita: la columna es UNIQUE. */
     Optional<Rol> findByNombreIgnoreCase(String nombre);
-
-    boolean existsByNombreIgnoreCase(String nombre);
 
     /**
      * Busqueda paginada por nombre o descripcion.

@@ -5,7 +5,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
@@ -42,10 +41,6 @@ public interface UsuarioRepository extends IGenericRepository<Usuario, Integer> 
     /** Para el login y para validar que el correo no se repita. */
     @EntityGraph(attributePaths = "rol")
     Optional<Usuario> findByCorreoIgnoreCase(String correo);
-
-    boolean existsByCorreoIgnoreCase(String correo);
-
-    boolean existsByDni(String dni);
 
     /**
      * Consulta de MODIFICACION: actualiza solo la columna ultimo_acceso.

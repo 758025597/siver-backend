@@ -45,8 +45,16 @@ public class AuditoriaServiceImpl implements AuditoriaService {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new IllegalArgumentException("La fecha 'desde' no puede ser posterior a 'hasta'.");
         }
-        return repositorio.buscar(limpiar(texto), limpiar(modulo), limpiar(accion), desde, hasta, pageable);
+        // Sin fecha se usa un rango que abarca todo. PostgreSQL no acepta
+        // ":desde IS NULL" con el parametro en null (no sabe de que tipo es).
+        return repositorio.buscar(limpiar(texto), limpiar(modulo), limpiar(accion),
+                desde == null ? SIN_INICIO : desde,
+                hasta == null ? SIN_FIN : hasta,
+                pageable);
     }
+
+    private static final LocalDateTime SIN_INICIO = LocalDateTime.of(2000, 1, 1, 0, 0);
+    private static final LocalDateTime SIN_FIN = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
 
     private static String limpiar(String valor) {
         return valor == null ? "" : valor.trim();

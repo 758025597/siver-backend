@@ -1,7 +1,6 @@
 package com.refricentro.siver.service;
 
 import com.refricentro.siver.model.Rol;
-import java.util.List;
 
 /**
  * Operaciones disponibles sobre rol.
@@ -11,6 +10,6 @@ import java.util.List;
  */
 public interface RolService extends CrudService<Rol, Integer> {
 
-    /** Listado sin los roles desactivados. */
-    List<Rol> listarActivos();
+    /** Reactiva un rol desactivado. */
+    void activar(Integer id);
 }

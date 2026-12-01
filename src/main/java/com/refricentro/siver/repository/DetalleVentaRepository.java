@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import com.refricentro.siver.model.DetalleVenta;

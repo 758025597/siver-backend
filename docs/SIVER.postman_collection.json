@@ -352,24 +352,6 @@
           }
         },
         {
-          "name": "GET activos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/roles/activos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "roles",
-                "activos"
-              ]
-            }
-          }
-        },
-        {
           "name": "POST crear -> guarda idRol",
           "event": [
             {
@@ -473,24 +455,6 @@
               ]
             },
             "description": "Fijate que la clave NUNCA aparece en la respuesta."
-          }
-        },
-        {
-          "name": "GET activos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/usuarios/activos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "usuarios",
-                "activos"
-              ]
-            }
           }
         },
         {
@@ -635,24 +599,6 @@
           }
         },
         {
-          "name": "GET activas",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categorias/activos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "categorias",
-                "activos"
-              ]
-            }
-          }
-        },
-        {
           "name": "POST crear -> guarda idCategoria",
           "event": [
             {
@@ -708,24 +654,6 @@
               "path": [
                 "api",
                 "proveedores"
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET activos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/proveedores/activos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "proveedores",
-                "activos"
               ]
             }
           }
@@ -966,25 +894,6 @@
           }
         },
         {
-          "name": "GET stock bajo",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos/stock-bajo",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos",
-                "stock-bajo"
-              ]
-            },
-            "description": "Consulta de negocio, no CRUD: productos cuyo stock cayo por debajo del minimo."
-          }
-        },
-        {
           "name": "POST crear -> guarda idProducto",
           "event": [
             {
@@ -1147,7 +1056,7 @@
                 "ventas"
               ]
             },
-            "description": "LA MEJOR EVIDENCIA. No envio subtotal, ni IGV, ni total: la respuesta los trae calculados (IGV 18%). Ademas el stock del producto baja de 30 a 28 y se escribe solo un movimiento de inventario SALIDA. Eso lo hacen triggers en MySQL."
+            "description": "LA MEJOR EVIDENCIA. No envio subtotal, ni IGV, ni total: la respuesta los trae calculados (IGV 18%). Ademas el stock del producto baja de 30 a 28 y se escribe solo un movimiento de inventario SALIDA. Eso lo hacen triggers en PostgreSQL."
           }
         },
         {
@@ -1200,44 +1109,6 @@
               "path": [
                 "api",
                 "ventas"
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET por cliente",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ventas/cliente/{{idClienteDni}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ventas",
-                "cliente",
-                "{{idClienteDni}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET por vendedor",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ventas/vendedor/{{idUsuario}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ventas",
-                "vendedor",
-                "{{idUsuario}}"
               ]
             }
           }
@@ -1515,44 +1386,6 @@
           }
         },
         {
-          "name": "GET por cliente",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ordenes-servicio/cliente/{{idClienteRuc}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ordenes-servicio",
-                "cliente",
-                "{{idClienteRuc}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "GET por tecnico",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ordenes-servicio/tecnico/{{idUsuario}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ordenes-servicio",
-                "tecnico",
-                "{{idUsuario}}"
-              ]
-            }
-          }
-        },
-        {
           "name": "PATCH avanzar a 'En revision'",
           "event": [
             {
@@ -1769,25 +1602,6 @@
               ]
             },
             "description": "Aqui aparece la SALIDA de 2 unidades que genero la venta, sin que nadie la escribiera a mano."
-          }
-        },
-        {
-          "name": "GET por venta",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/movimientos-inventario/venta/{{idVenta}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "movimientos-inventario",
-                "venta",
-                "{{idVenta}}"
-              ]
-            }
           }
         },
         {
@@ -2506,7 +2320,7 @@
                 "ventas"
               ]
             },
-            "description": "Fuerza un error A MITAD del proceso: cuando falla la 2da linea, la cabecera y la 1ra linea (con su descuento de stock y su movimiento) ya estaban escritas. @Transactional las deshace. Luego correr 10 y 11, o en MySQL:\n  SELECT * FROM venta WHERE numero_comprobante = '<rbComprobante>';  -- 0 filas",
+            "description": "Fuerza un error A MITAD del proceso: cuando falla la 2da linea, la cabecera y la 1ra linea (con su descuento de stock y su movimiento) ya estaban escritas. @Transactional las deshace. Luego correr 10 y 11, o en PostgreSQL:\n  SELECT * FROM venta WHERE numero_comprobante = '<rbComprobante>';  -- 0 filas",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"numeroComprobante\": \"{{rbComprobante}}\",\n  \"tipoComprobante\": \"BOLETA\",\n  \"idCliente\": {{rbCliente}},\n  \"idUsuario\": {{rbUsuario}},\n  \"metodoPago\": \"EFECTIVO\",\n  \"detalles\": [\n    { \"idProducto\": {{rbProductoA}}, \"cantidad\": 1, \"precioUnitario\": {{rbPrecioA}} },\n    { \"idProducto\": {{rbProductoB}}, \"cantidad\": {{rbCantidadB}}, \"precioUnitario\": {{rbPrecioB}} }\n  ]\n}"
@@ -2575,170 +2389,6 @@
                 "api",
                 "productos",
                 "{{rbProductoA}}"
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "12. Historial de ventas de un cliente, paginado",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "const p = pm.response.json();",
-                  "pm.test('Trae totalElements y totalPages', () => { pm.expect(p).to.have.property('totalElements'); pm.expect(p).to.have.property('totalPages'); });",
-                  "pm.test('size limitado a 50', () => pm.expect(p.size).to.eql(50));",
-                  "pm.test('Todas son del cliente', () => p.content.forEach(v => pm.expect(v.idCliente).to.eql(Number(pm.collectionVariables.get('rbCliente')))));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ventas/cliente/{{rbCliente}}?page=0&size=1000",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ventas",
-                "cliente",
-                "{{rbCliente}}"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "0"
-                },
-                {
-                  "key": "size",
-                  "value": "1000"
-                }
-              ]
-            },
-            "description": "Fatima: historial paginado de un cliente (Page de Spring). Usa el cliente que dejo la peticion 9."
-          }
-        },
-        {
-          "name": "13. Historial de un cliente que no existe -> 404",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ventas/cliente/999999?page=0",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ventas",
-                "cliente",
-                "999999"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "0"
-                }
-              ]
-            },
-            "description": ""
-          }
-        },
-        {
-          "name": "14. Ordenes por rango de fechas (JPQL :desde :hasta)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Todas dentro del rango', () => pm.response.json().forEach(o => pm.expect(o.fechaIngreso.slice(0, 4)).to.eql('2026')));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ordenes-servicio/rango-fechas?desde=2026-01-01&hasta=2026-12-31",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ordenes-servicio",
-                "rango-fechas"
-              ],
-              "query": [
-                {
-                  "key": "desde",
-                  "value": "2026-01-01"
-                },
-                {
-                  "key": "hasta",
-                  "value": "2026-12-31"
-                }
-              ]
-            },
-            "description": "Daniel: JPQL con :desde y :hasta (@Param)."
-          }
-        },
-        {
-          "name": "15. Rango de fechas al reves -> 400",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('400', () => pm.response.to.have.status(400));",
-                  "pm.test('Explica el motivo', () => pm.expect(pm.response.json().mensaje).to.include('desde'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/ordenes-servicio/rango-fechas?desde=2026-12-31&hasta=2026-01-01",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "ordenes-servicio",
-                "rango-fechas"
-              ],
-              "query": [
-                {
-                  "key": "desde",
-                  "value": "2026-12-31"
-                },
-                {
-                  "key": "hasta",
-                  "value": "2026-01-01"
-                }
               ]
             },
             "description": ""

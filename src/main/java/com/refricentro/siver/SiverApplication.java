@@ -9,5 +9,4 @@ public class SiverApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(SiverApplication.class, args);
 	}
-
 }

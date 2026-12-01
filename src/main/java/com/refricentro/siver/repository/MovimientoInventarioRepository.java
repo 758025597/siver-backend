@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import com.refricentro.siver.model.MovimientoInventario;
@@ -17,8 +16,6 @@ public interface MovimientoInventarioRepository
         extends IGenericRepository<MovimientoInventario, Integer> {
 
     List<MovimientoInventario> findByProducto_IdProducto(Integer idProducto);
-
-    List<MovimientoInventario> findByUsuario_IdUsuario(Integer idUsuario);
 
     List<MovimientoInventario> findByVenta_IdVenta(Integer idVenta);
 

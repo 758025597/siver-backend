@@ -54,14 +54,6 @@ public class JwtUtil {
         }
     }
 
-    public String extraerRol(String token) {
-        try {
-            return leerContenido(token).get("rol", String.class);
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
     /** true si la firma es correcta y el token no ha vencido. */
     public boolean esValido(String token) {
         try {

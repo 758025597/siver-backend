@@ -23,7 +23,7 @@ public class Proveedor implements Activable {
     @EqualsAndHashCode.Include
     private Integer idProveedor;
 
-    @Column(name = "ruc", nullable = false, unique = true, columnDefinition = "CHAR(11)")
+    @Column(name = "ruc", nullable = false, unique = true, length = 11)
     private String ruc;
 
     @Column(name = "razon_social", nullable = false, length = 150)
@@ -32,7 +32,7 @@ public class Proveedor implements Activable {
     @Column(name = "contacto", length = 100)
     private String contacto;
 
-    @Column(name = "telefono", columnDefinition = "CHAR(9)")
+    @Column(name = "telefono", length = 9)
     private String telefono;
 
     @Column(name = "correo", length = 120)

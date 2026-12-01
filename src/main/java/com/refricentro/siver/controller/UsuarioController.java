@@ -5,14 +5,13 @@ import com.refricentro.siver.dto.UsuarioResponse;
 import com.refricentro.siver.model.Usuario;
 import com.refricentro.siver.service.RolService;
 import com.refricentro.siver.service.UsuarioService;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -55,6 +54,13 @@ public class UsuarioController
         return mapper;
     }
 
+    /** PATCH /{id}/activar: reactivar (solo ADMINISTRADOR, ver SecurityConfig). */
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<Void> activar(@PathVariable Integer id) {
+        usuarioService.activar(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @Override
     protected Integer obtenerId(Usuario usuario) {
         return usuario.getIdUsuario();
@@ -69,12 +75,5 @@ public class UsuarioController
         Usuario usuario = super.aEntidad(request);
         usuario.setRol(rolService.buscarPorId(request.getIdRol()));
         return usuario;
-    }
-
-    /** GET /api/usuarios/activos - solo los vigentes. */
-    @Operation(summary = "Lista solo los registros activos (para combos)")
-    @GetMapping("/activos")
-    public ResponseEntity<List<UsuarioResponse>> listarActivos() {
-        return ResponseEntity.ok(aRespuestas(usuarioService.listarActivos()));
     }
 }

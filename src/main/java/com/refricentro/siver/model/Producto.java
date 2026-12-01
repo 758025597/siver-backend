@@ -23,7 +23,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
 import org.hibernate.annotations.Generated;
 import org.hibernate.generator.EventType;
 
@@ -70,11 +69,10 @@ public class Producto implements Activable {
             foreignKey = @ForeignKey(name = "fk_producto_proveedor"))
     private Proveedor proveedor;
 
-    /** ENUM de MySQL guardado como texto, no como numero. */
+    /** Enum guardado como texto (VARCHAR + CHECK), no como numero. */
     @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "unidad_medida", nullable = false,
-            columnDefinition = "ENUM('UNIDAD','KILOGRAMO','LITRO','METRO','CAJA','GALON')")
+    @Column(name = "unidad_medida", nullable = false, length = 10)
     private UnidadMedida unidadMedida = UnidadMedida.UNIDAD;
 
     /** DECIMAL(10,2) como BigDecimal: nunca double, para no perder centavos. */
@@ -103,7 +101,7 @@ public class Producto implements Activable {
     @Column(name = "activo", nullable = false)
     private Boolean activo = true;
 
-    /** La pone MySQL con DEFAULT CURRENT_TIMESTAMP; Hibernate la lee de vuelta. */
+    /** La pone PostgreSQL con DEFAULT LOCALTIMESTAMP; Hibernate la lee de vuelta. */
     @Generated(event = EventType.INSERT)
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;

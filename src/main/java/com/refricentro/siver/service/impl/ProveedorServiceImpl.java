@@ -9,8 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class ProveedorServiceImpl
@@ -29,6 +27,20 @@ public class ProveedorServiceImpl
         return "Proveedor";
     }
 
+    /**
+     * Un proveedor que todavia abastece productos activos no se desactiva:
+     * la lista de compra y la reposicion dependen de el.
+     */
+    @Override
+    public void eliminar(Integer id) {
+        long productos = repo.contarProductosActivos(id);
+        if (productos > 0) {
+            throw new IllegalArgumentException("No se puede desactivar: abastece " + productos
+                    + " producto(s) activo(s). Asignales otro proveedor o desactivalos primero.");
+        }
+        super.eliminar(id);
+    }
+
     @Override
     protected void copiarDatos(Proveedor origen, Proveedor destino) {
         destino.setRuc(origen.getRuc());
@@ -37,11 +49,6 @@ public class ProveedorServiceImpl
         destino.setTelefono(origen.getTelefono());
         destino.setCorreo(origen.getCorreo());
         destino.setDireccion(origen.getDireccion());
-    }
-
-    @Override
-    public List<Proveedor> listarActivos() {
-        return repo.findByActivoTrue();
     }
 
     /** Busqueda paginada con la consulta JPQL del repositorio. */

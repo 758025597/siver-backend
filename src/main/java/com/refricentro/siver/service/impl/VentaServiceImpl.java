@@ -11,7 +11,6 @@ import com.refricentro.siver.service.NotificacionService;
 import jakarta.persistence.LockModeType;
 import java.util.stream.Collectors;
 
-
 import com.refricentro.siver.exception.RecursoNoEncontradoException;
 import com.refricentro.siver.model.DetalleVenta;
 import com.refricentro.siver.model.Venta;
@@ -31,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
  * No hereda de ServicioGenerico ni de ServicioSoftDelete: esas clases traen
  * actualizar() y eliminar(), y una venta no se edita ni se borra.
  *
- * Buena parte del trabajo lo hacen los triggers de MySQL, no este codigo:
+ * Buena parte del trabajo lo hacen los triggers de PostgreSQL, no este codigo:
  *
  *   trg_venta_before_insert
  *       solo permite FACTURA si el cliente tiene RUC
@@ -76,7 +75,7 @@ public class VentaServiceImpl implements VentaService {
      *
      * Hibernate junta los INSERT y los manda al final de la transaccion. Sin
      * el flush(), los triggers todavia no habrian corrido. Y aunque corran,
-     * los totales los calcula MySQL por dentro: el objeto Venta que tenemos
+     * los totales los calcula PostgreSQL por dentro: el objeto Venta que tenemos
      * en memoria sigue con subtotal, igv y total en 0.00.
      *
      * El refresh() vuelve a leer la fila desde la base, ya con los montos
@@ -87,7 +86,7 @@ public class VentaServiceImpl implements VentaService {
      * sola transaccion. Si una linea falla (por ejemplo el trigger lanza
      * 'Stock insuficiente' en la segunda linea), se deshace todo; no queda la
      * cabecera suelta, ni el stock descontado de la primera linea, ni su
-     * movimiento de inventario. Lo comprueba VentaRollbackTest contra MySQL.
+     * movimiento de inventario. Lo comprueba VentaRollbackTest contra PostgreSQL.
      *
      * Por defecto @Transactional solo hace rollback con excepciones NO
      * verificadas (RuntimeException y Error). rollbackFor = Exception.class
@@ -108,12 +107,20 @@ public class VentaServiceImpl implements VentaService {
 
         for (DetalleVenta detalle : detalles) {
             detalle.setVenta(guardada);
+            // El precio es SIEMPRE el precio de venta del producto: no se
+            // confia en el que manda el navegador. Lo variable es el descuento.
+            Integer idProducto = detalle.getProducto().getIdProducto();
+            Producto producto = em.find(Producto.class, idProducto);
+            if (producto == null) {
+                throw new RecursoNoEncontradoException("Producto", idProducto);
+            }
+            detalle.setPrecioUnitario(producto.getPrecioVenta());
             // El subtotal lo calcula el trigger: aqui se manda en cero.
             detalleVentaRepository.save(detalle);
         }
 
         em.flush();             // ejecuta los INSERT y dispara los triggers
-        em.refresh(guardada);   // relee los totales que calculo MySQL
+        em.refresh(guardada);   // relee los totales que calculo PostgreSQL
 
         // Si algun producto quedo en su stock minimo, avisa (campanita y correo).
         notificacionService.verificarStockBajo(detalles.stream()
@@ -130,11 +137,9 @@ public class VentaServiceImpl implements VentaService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<Venta> listarPaginado(String filtro, Pageable pageable) {
-        if (filtro == null || filtro.isBlank()) {
-            return ventaRepository.findAll(pageable);
-        }
-        return ventaRepository.buscar(filtro.trim(), pageable);
+    public Page<Venta> listarPaginado(String filtro, Venta.TipoComprobante tipo, Venta.EstadoVenta estado,
+                                      Pageable pageable) {
+        return ventaRepository.buscar(filtro == null ? "" : filtro.trim(), tipo, estado, pageable);
     }
 
     @Override
@@ -162,6 +167,22 @@ public class VentaServiceImpl implements VentaService {
      * Cada producto se lee con bloqueo (PESSIMISTIC_WRITE = SELECT ... FOR
      * UPDATE) para que una venta simultanea no lea el stock a medio cambiar.
      */
+    /**
+     * Solo cambia lo que no altera el comprobante: como se pago y la nota.
+     * Productos, montos y cliente quedan como se emitieron.
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Venta editar(Integer id, Venta.MetodoPago metodoPago, String observacion) {
+        Venta venta = buscarPorId(id);
+        if (venta.getEstado() == Venta.EstadoVenta.ANULADA) {
+            throw new IllegalArgumentException("Una venta anulada no se puede editar.");
+        }
+        venta.setMetodoPago(metodoPago);
+        venta.setObservacion(observacion == null || observacion.isBlank() ? null : observacion.trim());
+        return ventaRepository.save(venta);
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Venta anular(Integer id) {
@@ -201,30 +222,5 @@ public class VentaServiceImpl implements VentaService {
                         .formatted(comprobante, venta.getTotal()),
                 "/pages/ventas/" + id, "venta:" + id, Roles.ADMIN, Roles.VENDEDOR);
         return anulada;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Venta> listarPorCliente(Integer idCliente) {
-        return ventaRepository.findByCliente_IdCliente(idCliente);
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public Page<Venta> listarPorClientePaginado(
-            Integer idCliente, Pageable pageable) {
-
-        return ventaRepository.findByCliente_IdCliente(idCliente, pageable);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Venta> listarPorVendedor(Integer idUsuario) {
-        return ventaRepository.findByUsuario_IdUsuario(idUsuario);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Venta> listarPorEstado(Venta.EstadoVenta estado) {
-        return ventaRepository.findByEstado(estado);
     }
 }

@@ -9,8 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class ProductoServiceImpl
@@ -43,7 +41,7 @@ public class ProductoServiceImpl
 
         // OJO: el stock NO se copia a proposito.
         //
-        // Lo mantienen los triggers de MySQL: trg_detalle_venta_after_insert
+        // Lo mantienen los triggers de PostgreSQL: trg_detalle_venta_after_insert
         // hace UPDATE producto SET stock = stock - cantidad en cada venta.
         //
         // Si se copiara, editar el nombre de un producto desde el frontend
@@ -53,16 +51,6 @@ public class ProductoServiceImpl
         //
         // El stock inicial si se define al CREAR. Para ajustarlo despues esta
         // movimiento_inventario, que ademas deja registro de quien y por que.
-    }
-
-    @Override
-    public List<Producto> listarActivos() {
-        return repo.findByActivoTrue();
-    }
-
-    @Override
-    public List<Producto> buscarConStockBajo() {
-        return repo.findConStockBajo();
     }
 
     /** Busqueda paginada con la consulta JPQL del repositorio. */

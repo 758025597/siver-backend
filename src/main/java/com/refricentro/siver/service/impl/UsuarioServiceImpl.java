@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.service.impl;
 
 import com.refricentro.siver.exception.RecursoNoEncontradoException;
@@ -6,7 +5,6 @@ import com.refricentro.siver.model.Usuario;
 import com.refricentro.siver.repository.IGenericRepository;
 import com.refricentro.siver.repository.UsuarioRepository;
 import com.refricentro.siver.service.UsuarioService;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,12 +51,6 @@ public class UsuarioServiceImpl extends ServicioSoftDelete<Usuario, Integer>
     public Usuario crear(Usuario usuario) {
         usuario.setClave(passwordEncoder.encode(usuario.getClave()));
         return super.crear(usuario);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Usuario> listarActivos() {
-        return usuarioRepository.findByActivoTrue();
     }
 
     @Override

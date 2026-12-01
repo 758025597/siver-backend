@@ -42,7 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
  * borrado seria FISICO, porque esta tabla no tiene columna `activo`).
  *
  * Quien escribe aqui:
- *   - el trigger de MySQL, en cada venta (SALIDA)
+ *   - el trigger de PostgreSQL, en cada venta (SALIDA)
  *   - VentaServiceImpl.anular(), al devolver el stock (ENTRADA)
  *   - POST de este controlador: entradas, salidas y ajustes manuales,
  *     solo para el ADMINISTRADOR
@@ -123,21 +123,5 @@ public class MovimientoInventarioController {
     public ResponseEntity<List<MovimientoInventarioResponse>> porProducto(
             @PathVariable Integer idProducto) {
         return responder(servicio.listarPorProducto(idProducto));
-    }
-
-    /** GET /api/movimientos-inventario/usuario/{idUsuario} - quien movio el stock. */
-    @Operation(summary = "Movimientos hechos por un usuario")
-    @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<List<MovimientoInventarioResponse>> porUsuario(
-            @PathVariable Integer idUsuario) {
-        return responder(servicio.listarPorUsuario(idUsuario));
-    }
-
-    /** GET /api/movimientos-inventario/venta/{idVenta} - que descontó una venta. */
-    @Operation(summary = "Movimientos que genero una venta")
-    @GetMapping("/venta/{idVenta}")
-    public ResponseEntity<List<MovimientoInventarioResponse>> porVenta(
-            @PathVariable Integer idVenta) {
-        return responder(servicio.listarPorVenta(idVenta));
     }
 }

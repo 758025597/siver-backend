@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 /**
  * La venta como sale por la API, con sus lineas incluidas.
  *
- * subtotal, igv y total vienen calculados por los triggers de MySQL,
+ * subtotal, igv y total vienen calculados por los triggers de PostgreSQL,
  * no por la aplicacion.
  */
 @Data

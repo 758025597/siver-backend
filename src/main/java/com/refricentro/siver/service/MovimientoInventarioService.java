@@ -13,7 +13,7 @@ import org.springframework.data.domain.Pageable;
  *
  * movimiento_inventario es una BITACORA DE AUDITORIA: registra cada entrada
  * y salida de stock con su motivo. Las filas las escriben los triggers de
- * MySQL (trg_detalle_venta_after_insert), no la API.
+ * PostgreSQL (trg_detalle_venta_after_insert), no la API.
  *
  * De las 4 operaciones del CRUD solo tiene sentido la R:
  *   C - no: un movimiento inventado a mano es un registro falso
@@ -41,10 +41,6 @@ public interface MovimientoInventarioService {
     MovimientoInventario buscarPorId(Integer id);
 
     List<MovimientoInventario> listarPorProducto(Integer idProducto);
-
-    List<MovimientoInventario> listarPorUsuario(Integer idUsuario);
-
-    List<MovimientoInventario> listarPorVenta(Integer idVenta);
 
     /** Entrada, salida o ajuste manual: actualiza el stock y deja el movimiento en el kardex. */
     MovimientoInventario registrarManual(com.refricentro.siver.dto.MovimientoInventarioRequest request);

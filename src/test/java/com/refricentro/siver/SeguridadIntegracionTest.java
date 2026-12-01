@@ -17,17 +17,17 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * Prueba de INTEGRACION: la aplicacion completa, con la base MySQL real.
+ * Prueba de INTEGRACION: la aplicacion completa, con la base PostgreSQL real.
  *
  * Comprueba lo que pide la rubrica de seguridad y paginacion de punta a
- * punta (filtro JWT + Spring Security + controlador + JPA + MySQL):
+ * punta (filtro JWT + Spring Security + controlador + JPA + PostgreSQL):
  *   - sin token, todos los endpoints protegidos responden 401
  *   - un token inventado tambien es rechazado
  *   - con un login real, la API responde y pagina
  *   - el tamano de pagina esta limitado a 50
  *   - Swagger es publico, pero solo documenta: no abre la API
  *
- * Usa el usuario de docs/usuario-inicial.sql (admin@refricentro.pe).
+ * Usa el usuario admin@refricentro.pe que crea docs/sql/siver_bd.sql.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

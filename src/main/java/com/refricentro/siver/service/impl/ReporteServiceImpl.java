@@ -3,14 +3,16 @@ package com.refricentro.siver.service.impl;
 import com.refricentro.siver.dto.TablaReporte;
 import com.refricentro.siver.dto.TablaReporte.Columna;
 import com.refricentro.siver.exception.RecursoNoEncontradoException;
+import com.refricentro.siver.model.Categoria;
 import com.refricentro.siver.model.MovimientoInventario;
 import com.refricentro.siver.model.OrdenServicio;
 import com.refricentro.siver.model.Producto;
 import com.refricentro.siver.model.Usuario;
 import com.refricentro.siver.model.Venta;
-import com.refricentro.siver.reporte.ExportadorPdf;
+import com.refricentro.siver.util.ExportadorPdf;
 import com.refricentro.siver.repository.DetalleVentaRepository;
 import com.refricentro.siver.repository.VentaRepository;
+import com.refricentro.siver.security.Roles;
 import com.refricentro.siver.security.UsuarioActual;
 import com.refricentro.siver.service.ReporteService;
 import jakarta.persistence.EntityManager;
@@ -55,6 +57,8 @@ public class ReporteServiceImpl implements ReporteService {
     public TablaReporte ventas(LocalDate desde, LocalDate hasta, String estado,
                                Integer idUsuario, String metodoPago) {
         LocalDate[] rango = rango(desde, hasta);
+        // El VENDEDOR solo ve sus propias ventas, mande el idUsuario que mande.
+        idUsuario = soloLoSuyo(Roles.VENDEDOR, idUsuario);
         Consulta q = new Consulta("""
                 SELECT v FROM Venta v JOIN FETCH v.cliente JOIN FETCH v.usuario
                  WHERE v.fechaVenta >= :desde AND v.fechaVenta < :hasta""");
@@ -112,7 +116,7 @@ public class ReporteServiceImpl implements ReporteService {
                 SELECT p FROM Producto p JOIN FETCH p.categoria c WHERE p.activo = true""");
         List<String> filtros = new ArrayList<>();
         if (idCategoria != null) {
-            q.and("c.idCategoria = :idCategoria", "idCategoria", idCategoria);
+            q.and("c.idCat = :idCategoria", "idCategoria", idCategoria);
         }
         if (soloStockBajo) {
             q.and("p.stock <= p.stockMinimo", null, null);
@@ -120,8 +124,8 @@ public class ReporteServiceImpl implements ReporteService {
         }
         List<Producto> productos = q.ordenar("c.nombre, p.nombre").lista(Producto.class);
         if (idCategoria != null) {
-            filtros.add(0, "Categoria: " + (productos.isEmpty() ? "#" + idCategoria
-                    : productos.get(0).getCategoria().getNombre()));
+            Categoria categoria = em.find(Categoria.class, idCategoria);
+            filtros.add(0, "Categoria: " + (categoria == null ? "#" + idCategoria : categoria.getNombre()));
         }
 
         // Unidades vendidas por producto en el periodo: mide la ROTACION.
@@ -228,6 +232,8 @@ public class ReporteServiceImpl implements ReporteService {
     @Override
     public TablaReporte ordenes(LocalDate desde, LocalDate hasta, Integer idEstado, Integer idTecnico) {
         LocalDate[] rango = rango(desde, hasta);
+        // El TECNICO solo ve las ordenes que tiene asignadas.
+        idTecnico = soloLoSuyo(Roles.TECNICO, idTecnico);
         Consulta q = new Consulta("""
                 SELECT o FROM OrdenServicio o JOIN FETCH o.cliente JOIN FETCH o.tecnico JOIN FETCH o.estado e
                  WHERE o.fechaIngreso >= :desde AND o.fechaIngreso < :hasta""");
@@ -292,10 +298,27 @@ public class ReporteServiceImpl implements ReporteService {
     private static LocalDate[] rango(LocalDate desde, LocalDate hasta) {
         LocalDate fin = hasta != null ? hasta : LocalDate.now();
         LocalDate inicio = desde != null ? desde : fin.withDayOfMonth(1);
+        if (fin.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("La fecha 'hasta' no puede ser posterior a hoy.");
+        }
         if (inicio.isAfter(fin)) {
             throw new IllegalArgumentException("La fecha 'desde' no puede ser posterior a 'hasta'.");
         }
         return new LocalDate[] {inicio, fin};
+    }
+
+    /**
+     * Si quien pide el reporte tiene ese rol, el filtro de usuario se fija en
+     * el mismo (su id sale del JWT, no de lo que mande el navegador). Asi un
+     * vendedor no puede ver las ventas de otro cambiando la URL.
+     */
+    private Integer soloLoSuyo(String rol, Integer pedido) {
+        if (usuarioActual.rol().filter(rol::equals).isEmpty()) {
+            return pedido;
+        }
+        return usuarioActual.obtener()
+                .map(Usuario::getIdUsuario)
+                .orElseThrow(() -> new IllegalStateException("No se pudo identificar al usuario."));
     }
 
     private static String periodo(LocalDate[] rango) {

@@ -22,8 +22,8 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
                             OR LOWER(a.ruta) LIKE LOWER(CONCAT('%', :texto, '%')))
            AND (:modulo = '' OR a.modulo = :modulo)
            AND (:accion = '' OR a.accion = :accion)
-           AND (:desde IS NULL OR a.fecha >= :desde)
-           AND (:hasta IS NULL OR a.fecha <= :hasta)
+           AND a.fecha >= :desde
+           AND a.fecha <= :hasta
         """)
     Page<Auditoria> buscar(@Param("texto") String texto,
                            @Param("modulo") String modulo,

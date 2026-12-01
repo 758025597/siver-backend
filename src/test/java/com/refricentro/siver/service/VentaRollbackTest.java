@@ -19,7 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * Comprueba el ROLLBACK de una venta contra la base MySQL real.
+ * Comprueba el ROLLBACK de una venta contra la base PostgreSQL real.
  *
  * El caso: una venta de dos lineas.
  *   linea 1  producto A, 1 unidad          -> entra bien. El trigger
@@ -36,7 +36,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * antes y despues. OJO: la prueba NO lleva @Transactional a proposito: si lo
  * llevara, la prueba misma haria rollback al final y no demostraria nada.
  *
- * Requiere MySQL encendido con siver_bd, igual que SiverApplicationTests.
+ * Requiere PostgreSQL encendido con siver_bd, igual que SiverApplicationTests.
  */
 @SpringBootTest
 class VentaRollbackTest {
@@ -121,7 +121,7 @@ class VentaRollbackTest {
         return contar("SELECT stock FROM producto WHERE id_producto = ?", idProducto);
     }
 
-    /** El mensaje de MySQL viene envuelto en varias excepciones: se juntan todas. */
+    /** El mensaje de PostgreSQL viene envuelto en varias excepciones: se juntan todas. */
     private static String mensajeCompleto(Throwable t) {
         StringBuilder sb = new StringBuilder();
         for (Throwable x = t; x != null; x = x.getCause()) {

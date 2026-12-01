@@ -34,5 +34,4 @@ public class Rol implements Activable {
     @Generated(event = EventType.INSERT)
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;
-
 }

@@ -4,14 +4,14 @@ import com.refricentro.siver.dto.ProveedorRequest;
 import com.refricentro.siver.dto.ProveedorResponse;
 import com.refricentro.siver.model.Proveedor;
 import com.refricentro.siver.service.ProveedorService;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,10 +42,11 @@ public class ProveedorController
         return proveedor.getIdProveedor();
     }
 
-    /** GET /api/proveedores/activos - solo los vigentes, para los combos del frontend. */
-    @Operation(summary = "Lista solo los registros activos (para combos)")
-    @GetMapping("/activos")
-    public ResponseEntity<List<ProveedorResponse>> listarActivos() {
-        return ResponseEntity.ok(aRespuestas(servicio.listarActivos()));
+    /** PATCH /api/proveedores/{id}/activar (solo ADMINISTRADOR, ver SecurityConfig). */
+    @Operation(summary = "Reactiva un proveedor desactivado")
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<Void> activar(@PathVariable Integer id) {
+        servicio.activar(id);
+        return ResponseEntity.noContent().build();
     }
 }

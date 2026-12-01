@@ -1,25 +1,29 @@
 package com.refricentro.siver.service;
 
+import com.refricentro.siver.dto.OrdenTableroResponse;
 import com.refricentro.siver.model.OrdenServicio;
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Operaciones sobre las ordenes de servicio tecnico.
+ * Ordenes de servicio tecnico. Ademas del CRUD (ver CrudService):
  *
- * El DELETE NO borra la fila: mueve la orden al estado "Cancelado".
- * Una orden es historial de atencion al cliente y no se puede perder.
+ *   cambiarEstado  mueve la orden por el flujo (solo hacia adelante)
+ *   cancelar       la pasa a "Cancelado" con un motivo (solo ADMINISTRADOR)
+ *   tablero        la lista filtrada de la pantalla Ordenes
+ *   resumen        las tarjetas de arriba
  */
 public interface OrdenServicioService extends CrudService<OrdenServicio, Integer> {
 
-    /** Mueve la orden por el flujo: Recibido -> En revision -> ... */
     OrdenServicio cambiarEstado(Integer idOrden, Integer idEstado);
 
-    List<OrdenServicio> listarPorCliente(Integer idCliente);
+    OrdenServicio cancelar(Integer idOrden, String motivo);
 
-    List<OrdenServicio> listarPorTecnico(Integer idUsuario);
+    /**
+     * @param grupo EN_CURSO (por defecto), LISTAS, VENCIDAS, ENTREGADAS, CANCELADAS o TODAS
+     */
+    List<OrdenServicio> tablero(String buscar, String grupo, Integer idEstado, Integer idTecnico,
+                                LocalDate desde, LocalDate hasta);
 
-    List<OrdenServicio> listarPorEstado(Integer idEstado);
-
-    List<OrdenServicio> listarPorRangoFechas(LocalDate desde, LocalDate hasta);
+    OrdenTableroResponse.Resumen resumen();
 }

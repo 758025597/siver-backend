@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
  *   ck_orden_costo_estimado  ->  costo_estimado >= 0
  *   ck_orden_costo_final     ->  costo_final IS NULL OR costo_final >= 0
  *
- * No se piden aqui: fecha_ingreso (la pone MySQL), fecha_entrega_real (la
+ * No se piden aqui: fecha_ingreso (la pone PostgreSQL), fecha_entrega_real (la
  * pone el trigger al cerrar) ni id_estado (se mueve con PATCH /estado).
  */
 @Data

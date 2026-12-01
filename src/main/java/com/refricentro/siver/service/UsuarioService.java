@@ -1,16 +1,12 @@
 package com.refricentro.siver.service;
 
 import com.refricentro.siver.model.Usuario;
-import java.util.List;
 
 /**
  * Operaciones disponibles sobre usuario.
  * Los 5 del CRUD los hereda de CrudService.
  */
 public interface UsuarioService extends CrudService<Usuario, Integer> {
-
-    /** Listado sin los usuarios desactivados. */
-    List<Usuario> listarActivos();
 
     /** Busca por correo. Lo usa el login. */
     Usuario buscarPorCorreo(String correo);
@@ -23,4 +19,7 @@ public interface UsuarioService extends CrudService<Usuario, Integer> {
      * podria volver a entrar nunca.
      */
     void registrarAcceso(Usuario usuario);
+
+    /** Reactiva un usuario desactivado (vuelve a poder iniciar sesion). */
+    void activar(Integer id);
 }

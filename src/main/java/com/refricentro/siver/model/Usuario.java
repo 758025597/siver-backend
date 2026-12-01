@@ -54,10 +54,10 @@ public class Usuario implements Activable {
     @Column(name = "apellidos", nullable = false, length = 100)
     private String apellidos;
 
-    /** CHAR(8) en MySQL: se declara con columnDefinition para que validate lo acepte. */
+    /** Siempre 8 digitos: lo exigen el @Pattern y el CHECK ck_usuario_dni. */
     @NotBlank
     @Pattern(regexp = "\\d{8}", message = "El DNI debe tener 8 digitos")
-    @Column(name = "dni", nullable = false, unique = true, columnDefinition = "CHAR(8)")
+    @Column(name = "dni", nullable = false, unique = true, length = 8)
     private String dni;
 
     @NotBlank
@@ -72,7 +72,7 @@ public class Usuario implements Activable {
     private String clave;
 
     @Pattern(regexp = "\\d{9}", message = "El telefono debe tener 9 digitos")
-    @Column(name = "telefono", columnDefinition = "CHAR(9)")
+    @Column(name = "telefono", length = 9)
     private String telefono;
 
     /** NOT NULL DEFAULT 1: se inicializa en Java para no insertar NULL. */
@@ -83,7 +83,7 @@ public class Usuario implements Activable {
     @Column(name = "ultimo_acceso")
     private LocalDateTime ultimoAcceso;
 
-    /** La pone MySQL con DEFAULT CURRENT_TIMESTAMP; Hibernate la lee de vuelta. */
+    /** La pone PostgreSQL con DEFAULT LOCALTIMESTAMP; Hibernate la lee de vuelta. */
     @Generated(event = EventType.INSERT)
     @Column(name = "fecha_registro", nullable = false)
     private LocalDateTime fechaRegistro;

@@ -24,6 +24,7 @@ import com.refricentro.siver.security.UsuarioActual;
 import com.refricentro.siver.service.AuditoriaService;
 import com.refricentro.siver.security.JwtUtil;
 import com.refricentro.siver.security.PuntoEntradaNoAutorizado;
+import com.refricentro.siver.service.ClienteCarteraService;
 import com.refricentro.siver.service.ClienteService;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,10 @@ class ClienteControllerTest {
 
     @MockitoBean
     private ClienteService clienteService;
+
+    /** Lo pide ClienteController para la cartera; aqui no se usa. */
+    @MockitoBean
+    private ClienteCarteraService clienteCarteraService;
 
     // Los necesita el filtro JWT. Con @WithMockUser no se llegan a usar.
     @MockitoBean

@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import com.refricentro.siver.model.Producto;
@@ -9,17 +8,11 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ProductoRepository extends IGenericRepository<Producto, Integer> {
 
     List<Producto> findByActivoTrue();
-
-    Optional<Producto> findByIdProductoAndActivoTrue(Integer idProducto);
-
-    @Query("SELECT p FROM Producto p WHERE p.activo = true AND p.stock <= p.stockMinimo")
-    List<Producto> findConStockBajo();
 
     /**
      * Busqueda paginada por codigo, nombre, descripcion, categoria o proveedor.

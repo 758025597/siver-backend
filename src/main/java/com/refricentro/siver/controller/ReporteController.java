@@ -1,8 +1,8 @@
 package com.refricentro.siver.controller;
 
 import com.refricentro.siver.dto.TablaReporte;
-import com.refricentro.siver.reporte.ExportadorExcel;
-import com.refricentro.siver.reporte.ExportadorPdf;
+import com.refricentro.siver.util.ExportadorExcel;
+import com.refricentro.siver.util.ExportadorPdf;
 import com.refricentro.siver.service.ReporteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   GET /api/reportes/ventas?desde=2026-11-01&hasta=2026-11-30&formato=pdf
  *
  * Los permisos van por metodo con @PreAuthorize (EnableMethodSecurity):
- * ventas e inventario para ADMINISTRADOR y VENDEDOR; ordenes para
+ * ventas e inventario para ADMINISTRADOR y VENDEDOR; kardex solo ADMINISTRADOR; ordenes para
  * ADMINISTRADOR y TECNICO.
  */
 @Tag(name = "Reportes", description = "Reportes con filtros y exportacion a PDF y Excel.")
@@ -72,7 +72,7 @@ public class ReporteController {
     }
 
     @Operation(summary = "Kardex de un producto (entradas, salidas y saldo)")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
     @GetMapping("/kardex/{idProducto}")
     public ResponseEntity<?> kardex(
             @PathVariable Integer idProducto,

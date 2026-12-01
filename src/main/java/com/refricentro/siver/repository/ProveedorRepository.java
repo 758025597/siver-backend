@@ -1,4 +1,3 @@
-
 package com.refricentro.siver.repository;
 
 import com.refricentro.siver.model.Proveedor;
@@ -9,19 +8,15 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface ProveedorRepository extends IGenericRepository<Proveedor, Integer> {
 
     List<Proveedor> findByActivoTrue();
 
-    Optional<Proveedor> findByIdProveedorAndActivoTrue(Integer idProveedor);
-
-    @Query("SELECT p FROM Proveedor p WHERE p.ruc = :ruc")
-    Optional<Proveedor> findByRuc(@Param("ruc") String ruc);
-
-    boolean existsByRuc(String ruc);
+    /** Productos ACTIVOS que todavia tienen asignado este proveedor. */
+    @Query("SELECT COUNT(p) FROM Producto p WHERE p.proveedor.idProveedor = :id AND p.activo = true")
+    long contarProductosActivos(@Param("id") Integer id);
 
     /**
      * Busqueda paginada por RUC, razon social, contacto, correo o telefono.

@@ -9,8 +9,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 public class CategoriaServiceImpl
@@ -35,9 +33,18 @@ public class CategoriaServiceImpl
         destino.setDescripcion(origen.getDescripcion());
     }
 
+    /**
+     * Una categoria con productos activos no se desactiva: esos productos
+     * quedarian en una categoria que ya no aparece en ningun lado.
+     */
     @Override
-    public List<Categoria> listarActivos() {
-        return repo.findByActivoTrue();
+    public void eliminar(Integer id) {
+        long productos = repo.contarProductosActivos(id);
+        if (productos > 0) {
+            throw new IllegalArgumentException("No se puede desactivar: tiene " + productos
+                    + " producto(s) activo(s). Muevelos a otra categoria o desactivalos primero.");
+        }
+        super.eliminar(id);
     }
 
     /** Busqueda paginada con la consulta JPQL del repositorio. */

@@ -3,7 +3,6 @@ package com.refricentro.siver.repository;
 import com.refricentro.siver.model.EstadoOrden;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.data.jpa.repository.JpaRepository;
 import com.refricentro.siver.repository.IGenericRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,11 +17,11 @@ public interface EstadoOrdenRepository extends IGenericRepository<EstadoOrden, I
     /** Los estados en el orden del flujo de atencion: Recibido, En revision, ... */
     List<EstadoOrden> findAllByOrderByOrdenFlujoAsc();
 
+    /** Cuantas ordenes estan (o quedaron) en este estado. */
+    @Query("SELECT COUNT(o) FROM OrdenServicio o WHERE o.estado.idEstado = :id")
+    long contarOrdenes(@Param("id") Integer id);
+
     Optional<EstadoOrden> findByNombreIgnoreCase(String nombre);
-
-    boolean existsByNombreIgnoreCase(String nombre);
-
-    boolean existsByOrdenFlujo(Byte ordenFlujo);
 
     /**
      * Busqueda paginada por nombre o descripcion.

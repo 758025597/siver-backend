@@ -136,11 +136,13 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/ordenes-servicio/**")
                             .hasAnyRole(ADMIN, TECNICO, VENDEDOR)
                     .requestMatchers(HttpMethod.DELETE, "/api/ordenes-servicio/**").hasRole(ADMIN)
+                    // El vendedor (mostrador) solo registra la ENTREGA: lo valida el servicio.
+                    .requestMatchers(HttpMethod.PATCH, "/api/ordenes-servicio/*/estado/*")
+                            .hasAnyRole(ADMIN, TECNICO, VENDEDOR)
                     .requestMatchers("/api/ordenes-servicio/**").hasAnyRole(ADMIN, TECNICO)
 
                     // --- Inventario ---
-                    .requestMatchers(HttpMethod.GET, "/api/movimientos-inventario/**")
-                            .hasAnyRole(ADMIN, VENDEDOR)
+                    // Kardex y movimientos: control de almacen, solo el administrador.
                     .requestMatchers("/api/movimientos-inventario/**").hasRole(ADMIN)
 
                     // dashboard, notificaciones y reportes (estos con @PreAuthorize)

@@ -1,15 +1,12 @@
-
 package com.refricentro.siver.service.impl;
 
 import com.refricentro.siver.model.Rol;
 import com.refricentro.siver.repository.IGenericRepository;
 import com.refricentro.siver.repository.RolRepository;
 import com.refricentro.siver.service.RolService;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RolServiceImpl extends ServicioSoftDelete<Rol, Integer>
@@ -37,10 +34,15 @@ public class RolServiceImpl extends ServicioSoftDelete<Rol, Integer>
         destino.setDescripcion(origen.getDescripcion());
     }
 
+    /** Un rol con usuarios activos no se desactiva: esos usuarios se quedarian sin permisos. */
     @Override
-    @Transactional(readOnly = true)
-    public List<Rol> listarActivos() {
-        return rolRepository.findByActivoTrue();
+    public void eliminar(Integer id) {
+        long usuarios = rolRepository.contarUsuariosActivos(id);
+        if (usuarios > 0) {
+            throw new IllegalArgumentException("No se puede desactivar: " + usuarios
+                    + " usuario(s) activo(s) tienen este rol. Asignales otro rol primero.");
+        }
+        super.eliminar(id);
     }
 
     /** Busqueda paginada con la consulta JPQL del repositorio. */

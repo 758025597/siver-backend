@@ -1,5 +1,6 @@
 package com.refricentro.siver.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.dao.DataAccessException;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Atrapa las excepciones de TODOS los controladores y las convierte en
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Sin esto, pedir un producto que no existe devuelve un stacktrace de 200
  * lineas con un 500, en vez de un 404 limpio.
  */
+@Slf4j
 @RestControllerAdvice
 public class ManejadorGlobalErrores {
 
@@ -29,6 +32,14 @@ public class ManejadorGlobalErrores {
     public ResponseEntity<ErrorRespuesta> noEncontrado(RecursoNoEncontradoException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ErrorRespuesta.de(404, "No encontrado", ex.getMessage()));
+    }
+
+    /** 404 - la ruta no existe (por ejemplo /api/ventas/abc/xyz). Sin esto salia un 500. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorRespuesta> rutaInexistente(NoResourceFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorRespuesta.de(404, "No encontrado",
+                        "La ruta /" + ex.getResourcePath() + " no existe"));
     }
 
     /** 400 - fallaron las validaciones del @Valid (@NotBlank, @Email, @Size...). */
@@ -82,6 +93,11 @@ public class ManejadorGlobalErrores {
      */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorRespuesta> argumentoInvalido(IllegalArgumentException ex) {
+        // Hibernate tambien lanza IllegalArgumentException (consulta mal
+        // escrita): eso es un error del programa, no del usuario.
+        if (ex.getClass().getName().startsWith("org.hibernate")) {
+            return general(ex);
+        }
         return ResponseEntity.badRequest()
                 .body(ErrorRespuesta.de(400, "Dato invalido", ex.getMessage()));
     }
@@ -109,7 +125,7 @@ public class ManejadorGlobalErrores {
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorRespuesta> integridad(DataIntegrityViolationException ex) {
-        String detalle = ex.getMostSpecificCause().getMessage();
+        String detalle = mensajeDeLaBase(ex);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErrorRespuesta.de(409, "Conflicto con la base de datos", detalle));
     }
@@ -117,18 +133,46 @@ public class ManejadorGlobalErrores {
     /**
      * 400 - cualquier otro rechazo de la base que no sea de integridad.
      *
-     * El caso tipico: mandar un valor que no esta en un ENUM de MySQL.
-     * Este lanza "Data truncated for column", que NO es una
-     * DataIntegrityViolationException y antes se iba al 500 generico.
+     * El caso tipico: un trigger que rechaza la operacion con RAISE EXCEPTION
+     * (por ejemplo 'Stock insuficiente para completar la venta.'). Eso NO es
+     * una DataIntegrityViolationException y sin este handler se iria al 500.
      *
      * Va despues del handler de integridad a proposito: Spring elige
      * siempre el handler mas especifico que calce.
      */
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<ErrorRespuesta> baseDeDatos(DataAccessException ex) {
-        String detalle = ex.getMostSpecificCause().getMessage();
+        String detalle = mensajeDeLaBase(ex);
         return ResponseEntity.badRequest()
                 .body(ErrorRespuesta.de(400, "Dato rechazado por la base de datos", detalle));
+    }
+
+    /**
+     * Deja solo la parte util del mensaje de PostgreSQL.
+     *
+     * PostgreSQL responde, por ejemplo:
+     *   ERROR: Stock insuficiente para completar la venta.
+     *     Where: PL/pgSQL function fn_detalle_venta_before_insert() line 13 at RAISE
+     *
+     * Se quita el "ERROR:" del inicio y la linea "Where:" (donde fallo por
+     * dentro, que al usuario no le sirve). Se conserva "Detail:", que en un
+     * UNIQUE repetido dice que valor choco.
+     */
+    private static String mensajeDeLaBase(DataAccessException ex) {
+        String crudo = ex.getMostSpecificCause().getMessage();
+        if (crudo == null) {
+            return "La base de datos rechazo la operacion";
+        }
+        StringBuilder limpio = new StringBuilder();
+        for (String linea : crudo.split("\\R")) {
+            String l = linea.strip();
+            if (l.isEmpty() || l.startsWith("Where:") || l.startsWith("Dónde:")) {
+                continue;
+            }
+            l = l.replaceFirst("^ERROR:\\s*", "").replaceFirst("^(Detail|Detalle):\\s*", "");
+            limpio.append(limpio.isEmpty() ? "" : " ").append(l);
+        }
+        return limpio.toString();
     }
 
     /**
@@ -161,10 +205,16 @@ public class ManejadorGlobalErrores {
                         "Tu rol no tiene permiso para realizar esta accion."));
     }
 
-    /** 500 - cualquier otra cosa no prevista. */
+    /**
+     * 500 - cualquier otra cosa no prevista. El detalle tecnico va al log del
+     * servidor; al usuario solo le llega un mensaje entendible (mostrar la
+     * consulta o la clase que fallo daria pistas a un atacante).
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorRespuesta> general(Exception ex) {
+        log.error("Error no previsto", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ErrorRespuesta.de(500, "Error interno", ex.getMessage()));
+                .body(ErrorRespuesta.de(500, "Error interno",
+                        "Ocurrio un error inesperado. Intenta de nuevo o avisa al administrador."));
     }
 }

@@ -41,8 +41,7 @@ public class Venta {
     private String numeroComprobante;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_comprobante", nullable = false,
-            columnDefinition = "ENUM('BOLETA','FACTURA','NOTA_VENTA')")
+    @Column(name = "tipo_comprobante", nullable = false, length = 10)
     private TipoComprobante tipoComprobante = TipoComprobante.BOLETA;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -61,8 +60,7 @@ public class Venta {
     private LocalDateTime fechaVenta;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "metodo_pago", nullable = false,
-            columnDefinition = "ENUM('EFECTIVO','TARJETA','YAPE','PLIN','TRANSFERENCIA')")
+    @Column(name = "metodo_pago", nullable = false, length = 13)
     private MetodoPago metodoPago = MetodoPago.EFECTIVO;
 
     @Column(name = "subtotal", nullable = false, precision = 10, scale = 2)
@@ -75,8 +73,7 @@ public class Venta {
     private BigDecimal total = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado", nullable = false,
-            columnDefinition = "ENUM('EMITIDA','ANULADA')")
+    @Column(name = "estado", nullable = false, length = 7)
     private EstadoVenta estado = EstadoVenta.EMITIDA;
 
     @Column(name = "observacion", length = 300)

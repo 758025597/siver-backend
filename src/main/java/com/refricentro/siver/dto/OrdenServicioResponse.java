@@ -20,6 +20,14 @@ public class OrdenServicioResponse {
     private Integer idEstado;
     /** Nombre del estado: se puede mostrar sin otra consulta. */
     private String nombreEstado;
+    /** true si la orden esta cerrada (Entregado o Cancelado): ya no se modifica. */
+    private Boolean estadoFinal;
+    /** Paso del estado en el flujo (1 = Recibido...). */
+    private Integer ordenFlujo;
+    private String nombreCliente;
+    private String documentoCliente;
+    private String telefonoCliente;
+    private String nombreTecnico;
     private String equipo;
     private String marca;
     private String modelo;

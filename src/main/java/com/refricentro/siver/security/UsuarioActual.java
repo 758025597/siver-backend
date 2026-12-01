@@ -46,10 +46,6 @@ public class UsuarioActual {
                 .findFirst();
     }
 
-    public boolean tieneRol(String rol) {
-        return rol().map(rol::equals).orElse(false);
-    }
-
     /** La entidad Usuario completa (con su rol). */
     public Optional<Usuario> obtener() {
         return correo().flatMap(usuarioRepository::findByCorreoIgnoreCase);

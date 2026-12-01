@@ -130,7 +130,13 @@ public class MapperConfig {
                 .addMapping(o -> o.getCliente().getIdCliente(), OrdenServicioResponse::setIdCliente)
                 .addMapping(o -> o.getTecnico().getIdUsuario(), OrdenServicioResponse::setIdUsuario)
                 .addMapping(o -> o.getEstado().getIdEstado(), OrdenServicioResponse::setIdEstado)
-                .addMapping(o -> o.getEstado().getNombre(), OrdenServicioResponse::setNombreEstado);
+                .addMapping(o -> o.getEstado().getNombre(), OrdenServicioResponse::setNombreEstado)
+                .addMapping(o -> o.getEstado().getEsFinal(), OrdenServicioResponse::setEstadoFinal)
+                .addMapping(o -> o.getCliente().getNombres(), OrdenServicioResponse::setNombreCliente)
+                .addMapping(o -> o.getCliente().getNumeroDocumento(), OrdenServicioResponse::setDocumentoCliente)
+                .addMapping(o -> o.getCliente().getTelefono(), OrdenServicioResponse::setTelefonoCliente)
+                .addMappings(m -> m.skip(OrdenServicioResponse::setOrdenFlujo))
+                .addMappings(m -> m.skip(OrdenServicioResponse::setNombreTecnico));
         mapper.createTypeMap(OrdenServicioRequest.class, OrdenServicio.class)
                 .addMappings(m -> {
                     m.skip(OrdenServicio::setCliente);

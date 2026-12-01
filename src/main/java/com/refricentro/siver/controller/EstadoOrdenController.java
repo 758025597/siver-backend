@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * Hereda los 5 del CRUD de ControladorGenerico. Es la UNICA entidad del
  * proyecto cuyo DELETE es FISICO: la fila desaparece de la tabla.
- * Aun asi, MySQL lo impide si alguna orden esta usando ese estado, porque
+ * Aun asi, PostgreSQL lo impide si alguna orden esta usando ese estado, porque
  * la llave foranea es ON DELETE RESTRICT: en ese caso responde 409.
  */
 @Tag(name = "Estados de orden", description = "Catalogo de estados del servicio tecnico. Unico DELETE fisico.")

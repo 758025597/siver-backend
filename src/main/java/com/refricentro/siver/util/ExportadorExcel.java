@@ -1,4 +1,4 @@
-package com.refricentro.siver.reporte;
+package com.refricentro.siver.util;
 
 import com.refricentro.siver.dto.TablaReporte;
 import com.refricentro.siver.dto.TablaReporte.Columna;

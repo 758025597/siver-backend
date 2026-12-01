@@ -16,7 +16,7 @@ import lombok.Data;
  *   SALIDA   merma, rotura, uso interno:  stock = stock - cantidad
  *   AJUSTE   conteo fisico:               stock = cantidad (el numero contado)
  *
- * Las salidas por VENTA no se registran aqui: las escribe el trigger de MySQL.
+ * Las salidas por VENTA no se registran aqui: las escribe el trigger de PostgreSQL.
  */
 @Data
 @Schema(description = "Entrada, salida o ajuste manual de stock")

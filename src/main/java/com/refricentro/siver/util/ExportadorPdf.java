@@ -1,4 +1,4 @@
-package com.refricentro.siver.reporte;
+package com.refricentro.siver.util;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;

@@ -5,6 +5,7 @@ import com.refricentro.siver.security.UsuarioActual;
 import com.refricentro.siver.dto.DetalleVentaRequest;
 import com.refricentro.siver.dto.DetalleVentaResponse;
 import com.refricentro.siver.dto.PaginaResponse;
+import com.refricentro.siver.dto.VentaEdicionRequest;
 import com.refricentro.siver.dto.VentaRequest;
 import com.refricentro.siver.dto.VentaResponse;
 import com.refricentro.siver.exception.ErrorRespuesta;
@@ -29,12 +30,10 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -51,9 +50,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  * DELETE, y una venta no se edita ni se borra.
  *
  *   GET    /api/ventas                 lista
- *   GET    /api/ventas/paginado        una pagina (?page=0&size=10&buscar=)
+ *   GET    /api/ventas/paginado        una pagina (?page=0&size=10&buscar=&tipo=&estado=)
  *   GET    /api/ventas/{id}            una venta con sus lineas
  *   POST   /api/ventas                 registra la venta completa
+ *   PATCH  /api/ventas/{id}            corrige metodo de pago y observacion
  *   PATCH  /api/ventas/{id}/anular     anula el comprobante
  *
  * Un PUT o un DELETE sobre /api/ventas/{id} responden 405, que es la
@@ -89,9 +89,13 @@ public class VentaController {
     public ResponseEntity<PaginaResponse<VentaResponse>> listarPaginado(
             @Parameter(description = "Comprobante o nombre del cliente (opcional)")
             @RequestParam(required = false) String buscar,
+            @Parameter(description = "BOLETA, FACTURA o NOTA_VENTA (opcional)")
+            @RequestParam(required = false) Venta.TipoComprobante tipo,
+            @Parameter(description = "EMITIDA o ANULADA (opcional)")
+            @RequestParam(required = false) Venta.EstadoVenta estado,
             @ParameterObject Pageable pageable) {
         return ResponseEntity.ok(PaginaResponse.de(
-                ventaService.listarPaginado(buscar, pageable), this::aRespuesta));
+                ventaService.listarPaginado(buscar, tipo, estado, pageable), this::aRespuesta));
     }
 
     /** GET /api/ventas/{id} */
@@ -107,7 +111,7 @@ public class VentaController {
     /**
      * POST /api/ventas - registra la venta con todas sus lineas.
      *
-     * Puede responder 400 con el motivo que dio MySQL cuando un trigger la
+     * Puede responder 400 con el motivo que dio PostgreSQL cuando un trigger la
      * rechaza: "Stock insuficiente para completar la venta", "No se puede
      * vender un producto inactivo" o "Solo se puede emitir factura a
      * clientes con RUC".
@@ -147,6 +151,20 @@ public class VentaController {
     }
 
     /**
+     * PATCH /api/ventas/{id}  { metodoPago, observacion }
+     *
+     * Lo unico editable de una venta emitida. Solo ADMINISTRADOR.
+     */
+    @Operation(summary = "Corrige el metodo de pago y la observacion de una venta emitida",
+            description = "Solo ADMINISTRADOR. Productos, montos y cliente no se cambian: se anula y se emite otra.")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    @PatchMapping("/{id}")
+    public ResponseEntity<VentaResponse> editar(@PathVariable Integer id,
+                                                @Valid @RequestBody VentaEdicionRequest datos) {
+        return ResponseEntity.ok(aRespuesta(ventaService.editar(id, datos.metodoPago(), datos.observacion())));
+    }
+
+    /**
      * PATCH /api/ventas/{id}/anular
      *
      * Este es el "borrado" de una venta. La fila no se toca: pasa a ANULADA.
@@ -157,42 +175,6 @@ public class VentaController {
     @PatchMapping("/{id}/anular")
     public ResponseEntity<VentaResponse> anular(@PathVariable Integer id) {
         return ResponseEntity.ok(aRespuesta(ventaService.anular(id)));
-    }
-
-    /**
-     * GET /api/ventas/cliente/{idCliente}
-     * Historial de ventas de un cliente con paginación.
-     */
-    @Operation(summary = "Historial de compras de un cliente, paginado",
-            description = "page empieza en 0, size maximo 50. Por defecto, las ventas mas recientes primero.")
-    @ApiResponse(responseCode = "200", description = "Una pagina con content, totalElements y totalPages")
-    @ApiResponse(responseCode = "404", description = "No existe el cliente",
-            content = @Content(schema = @Schema(implementation = ErrorRespuesta.class)))
-    @GetMapping("/cliente/{idCliente}")
-    public ResponseEntity<PaginaResponse<VentaResponse>> porCliente(
-            @PathVariable Integer idCliente,
-            @PageableDefault(
-                    page = 0,
-                    size = 10,
-                    sort = "fechaVenta",
-                    direction = Sort.Direction.DESC
-            ) Pageable pageable) {
-
-        // Verifica que el cliente exista.
-        clienteService.buscarPorId(idCliente);
-
-        // PaginaResponse y no el Page de Spring: el JSON de PageImpl no es
-        // estable entre versiones (Spring lo avisa en el log) y asi todas
-        // las paginas de la API tienen el mismo formato.
-        Page<Venta> pagina = ventaService.listarPorClientePaginado(idCliente, pageable);
-        return ResponseEntity.ok(PaginaResponse.de(pagina, this::aRespuesta));
-    }
-
-    /** GET /api/ventas/vendedor/{idUsuario} - ventas de un vendedor. */
-    @Operation(summary = "Ventas de un vendedor")
-    @GetMapping("/vendedor/{idUsuario}")
-    public ResponseEntity<List<VentaResponse>> porVendedor(@PathVariable Integer idUsuario) {
-        return ResponseEntity.ok(aRespuestas(ventaService.listarPorVendedor(idUsuario)));
     }
 
     private DetalleVenta aDetalle(DetalleVentaRequest r) {

@@ -32,7 +32,7 @@ public interface VentaService {
     /**
      * Registra una venta completa: cabecera mas sus lineas.
      *
-     * Los triggers de MySQL hacen el resto: validan que haya stock, calculan
+     * Los triggers de PostgreSQL hacen el resto: validan que haya stock, calculan
      * el subtotal de cada linea, descuentan el inventario, escriben la
      * bitacora de movimientos y recalculan los totales de la cabecera.
      */
@@ -41,7 +41,8 @@ public interface VentaService {
     List<Venta> listar();
 
     /** Una pagina de ventas, opcionalmente filtrada por comprobante o cliente. */
-    Page<Venta> listarPaginado(String filtro, Pageable pageable);
+    Page<Venta> listarPaginado(String filtro, Venta.TipoComprobante tipo, Venta.EstadoVenta estado,
+                               Pageable pageable);
 
     Venta buscarPorId(Integer id);
 
@@ -51,11 +52,6 @@ public interface VentaService {
     /** Anula el comprobante: no borra nada, deja estado = ANULADA. */
     Venta anular(Integer id);
 
-    List<Venta> listarPorCliente(Integer idCliente);
-
-    Page<Venta> listarPorClientePaginado(Integer idCliente, Pageable pageable);
-
-    List<Venta> listarPorVendedor(Integer idUsuario);
-
-    List<Venta> listarPorEstado(Venta.EstadoVenta estado);
+    /** Corrige el metodo de pago y la observacion de una venta EMITIDA. */
+    Venta editar(Integer id, Venta.MetodoPago metodoPago, String observacion);
 }
